@@ -1,4 +1,6 @@
 {
+  "framework": null,
+  "rewrites": [{ "source": "/api/(.*)", "destination": "/api" }],
   "headers": [
     {
       "source": "/(.*)",

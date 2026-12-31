@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { ESTADO_FINANCEIRO, ESTADO_OPERACIONAL } from '../dominio/estados.js';
 import { TIPO_CADASTRO_FISCAL } from '../dominio/constantes.js';
 import { ErroConflito, ErroNaoEncontrado, ErroValidacao } from '../dominio/erros.js';
@@ -10,9 +11,11 @@ import {
   validarTelefone,
   validarTexto,
 } from '../dominio/validacoes.js';
-import { gerarHashSenha, hashCpf, hmac, verificarSenha } from '../infra/seguranca.js';
+import { exigirPodeVerUnidade } from '../dominio/permissoes.js';
+import { gerarHashSenha, hashCpf, hmac } from '../infra/seguranca.js';
 
 const MINUTOS_VALIDADE_CODIGO = 120;
+const MAX_TENTATIVAS_CODIGO = 5;
 
 /** Cadastro e dados do fiscal: pré-cadastro rápido, cadastro assistido, ativação, dados de pagamento e foto. */
 export class ServicoFiscais {
@@ -47,8 +50,11 @@ export class ServicoFiscais {
     const cpfLimpo = validarCpf(cpf);
     const cpfHash = hashCpf(cpfLimpo, this.config.segredo);
     const existente = this.fiscais.buscarUm((f) => f.cpfHash === cpfHash);
-    if (existente && existente.senhaHash) {
-      throw new ErroConflito('Já existe cadastro com este CPF. Entre com CPF e senha.', 'CPF_JA_CADASTRADO');
+    // Nunca reaproveitar um cadastro existente aqui: CPF + QR não provam quem é a pessoa.
+    if (existente) {
+      throw existente.senhaHash
+        ? new ErroConflito('Já existe cadastro com este CPF. Entre com CPF e senha.', 'CPF_JA_CADASTRADO')
+        : new ErroConflito('Este CPF já está cadastrado. Peça o código de ativação ao coordenador.', 'ATIVACAO_NECESSARIA');
     }
 
     const dados = {
@@ -63,8 +69,7 @@ export class ServicoFiscais {
       pagamento: null,
       fotoReferenciaChave: null,
     };
-    // Se o CPF já estava na lista (sem senha), reaproveita o registro.
-    const fiscal = existente ? this.fiscais.atualizar(existente.id, dados) : this.fiscais.inserir(dados);
+    const fiscal = this.fiscais.inserir(dados);
     const alocacao = this.garantirAlocacaoHoje(fiscal.id, unidadeId);
 
     this.auditoria.registrar({ ator: { id: fiscal.id, papel: 'FISCAL' }, acao: 'PRE_CADASTRO_RAPIDO', entidade: 'fiscal', entidadeId: fiscal.id, detalhes: { unidadeId } });
@@ -82,7 +87,7 @@ export class ServicoFiscais {
     if (this.fiscais.buscarUm((f) => f.cpfHash === cpfHash)) {
       throw new ErroConflito('Já existe fiscal com este CPF.', 'CPF_JA_CADASTRADO');
     }
-    const codigo = String(Math.floor(100000 + Math.random() * 900000));
+    const { codigo, campos } = this.novoCodigoAtivacao(cpfHash);
     const fiscal = this.fiscais.inserir({
       nome: validarTexto(nome, { nome: 'Nome', min: 3, max: 120 }),
       cpfHash,
@@ -90,8 +95,7 @@ export class ServicoFiscais {
       email: email ? validarEmail(email) : null,
       telefone: telefone ? validarTelefone(telefone) : null,
       senhaHash: null,
-      codigoAtivacaoHash: hmac(`ativacao:${cpfLimpo}:${codigo}`, this.config.segredo),
-      codigoAtivacaoExpiraEm: new Date(Date.now() + MINUTOS_VALIDADE_CODIGO * 60_000).toISOString(),
+      ...campos,
       tipo: TIPO_CADASTRO_FISCAL.INCLUSAO,
       cadastroCompleto: false,
       pagamento: null,
@@ -103,20 +107,57 @@ export class ServicoFiscais {
     return { fiscal: this.visao(fiscal), alocacaoId: alocacao.id, codigoAtivacao: codigo, validoPorMinutos: MINUTOS_VALIDADE_CODIGO };
   }
 
+  /** Coordenador gera outro código quando o anterior venceu ou foi bloqueado. O anterior deixa de valer. */
+  async renovarCodigoAtivacao(usuario, alocacaoId) {
+    const alocacao = this.alocacoes.buscarPorIdOuFalhar(alocacaoId, 'Alocação não encontrada.');
+    exigirPodeVerUnidade(usuario, alocacao.unidadeId);
+    const fiscal = this.buscarFiscal(alocacao.fiscalId);
+    if (fiscal.senhaHash) {
+      throw new ErroConflito('Este fiscal já ativou o acesso.', 'ACESSO_JA_ATIVADO');
+    }
+    const { codigo, campos } = this.novoCodigoAtivacao(fiscal.cpfHash);
+    this.fiscais.atualizar(fiscal.id, campos);
+    this.auditoria.registrar({ ator: usuario, acao: 'CODIGO_ATIVACAO_RENOVADO', entidade: 'fiscal', entidadeId: fiscal.id });
+    await this.banco.persistir();
+    return { codigoAtivacao: codigo, validoPorMinutos: MINUTOS_VALIDADE_CODIGO };
+  }
+
+  novoCodigoAtivacao(cpfHash) {
+    const codigo = String(randomInt(100_000, 1_000_000));
+    return {
+      codigo,
+      campos: {
+        codigoAtivacaoHash: this.hashCodigo(cpfHash, codigo),
+        codigoAtivacaoExpiraEm: new Date(Date.now() + MINUTOS_VALIDADE_CODIGO * 60_000).toISOString(),
+        codigoAtivacaoTentativas: 0,
+      },
+    };
+  }
+
+  hashCodigo(cpfHash, codigo) {
+    return hmac(`ativacao:${cpfHash}:${codigo}`, this.config.segredo);
+  }
+
   /** Fiscal de lista (ou assistido) define a senha com o código de ativação. */
   async ativarAcesso({ cpf, codigo, senha }) {
     const cpfLimpo = validarCpf(cpf);
     const fiscal = this.fiscais.buscarUm((f) => f.cpfHash === hashCpf(cpfLimpo, this.config.segredo));
-    const codigoOk = fiscal?.codigoAtivacaoHash === hmac(`ativacao:${cpfLimpo}:${String(codigo)}`, this.config.segredo);
-    const dentroDoPrazo = fiscal?.codigoAtivacaoExpiraEm && new Date(fiscal.codigoAtivacaoExpiraEm) > new Date();
-    if (!fiscal || !codigoOk || !dentroDoPrazo) {
+    const senhaValida = validarSenha(senha);
+    const utilizavel = fiscal?.codigoAtivacaoHash
+      && new Date(fiscal.codigoAtivacaoExpiraEm) > new Date()
+      && fiscal.codigoAtivacaoTentativas < MAX_TENTATIVAS_CODIGO;
+    const codigoOk = utilizavel && fiscal.codigoAtivacaoHash === this.hashCodigo(fiscal.cpfHash, String(codigo));
+    if (!codigoOk) {
+      if (utilizavel) {
+        this.fiscais.atualizar(fiscal.id, { codigoAtivacaoTentativas: fiscal.codigoAtivacaoTentativas + 1 });
+        await this.banco.persistir();
+      }
       throw new ErroValidacao('Código de ativação inválido ou vencido.', 'CODIGO_ATIVACAO_INVALIDO');
     }
-    this.fiscais.atualizar(fiscal.id, {
-      senhaHash: await gerarHashSenha(validarSenha(senha)),
-      codigoAtivacaoHash: null,
-      codigoAtivacaoExpiraEm: null,
-    });
+    // Invalida o código antes do await, para não ser usado duas vezes ao mesmo tempo.
+    this.fiscais.atualizar(fiscal.id, { codigoAtivacaoHash: null, codigoAtivacaoExpiraEm: null });
+    this.fiscais.atualizar(fiscal.id, { senhaHash: await gerarHashSenha(senhaValida) });
+    this.auditoria.registrar({ ator: { id: fiscal.id, papel: 'FISCAL' }, acao: 'ACESSO_ATIVADO', entidade: 'fiscal', entidadeId: fiscal.id });
     await this.banco.persistir();
     return this.visao(this.fiscais.buscarPorId(fiscal.id));
   }

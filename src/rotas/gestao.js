@@ -38,6 +38,10 @@ export function criarRotasGestao(s) {
     res.status(201).json(await s.fiscais.preCadastroAssistido(req.usuario, { unidadeId, nome, cpf, email, telefone }));
   });
 
+  r.post('/alocacoes/:alocacaoId/codigo-ativacao', async (req, res) => {
+    res.status(201).json(await s.fiscais.renovarCodigoAtivacao(req.usuario, req.params.alocacaoId));
+  });
+
   r.post('/alocacoes/:alocacaoId/presenca', async (req, res) => {
     res.json(await s.presenca.confirmarPresenca(req.usuario, req.params.alocacaoId));
   });

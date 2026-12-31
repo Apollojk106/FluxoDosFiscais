@@ -6,7 +6,7 @@ Decisões que mudam o código e ainda não foram respondidas:
 2. **Campos para liberar pagamento**: PIX, conta bancária, PIS/INSS são obrigatórios? (hoje: PIX ou conta; PIS/INSS opcional)
 3. **QR Code**: só folha impressa, ou também tela na sala? (hoje: token rotativo, válido por 5 min; a tela ou a folha mostram o mesmo token)
 4. **Biometria**: sem reconhecimento facial, o check-in depende só do QR + confirmação do coordenador. Ligar a biometria exige: provedor de prova de vida (liveness), decisão de LGPD e espaço para as fotos (não há no Vercel).
-5. **Primeiro acesso do fiscal cadastrado pelo coordenador**: hoje o coordenador recebe um código de 6 dígitos (válido 2 h) e o fiscal define a senha. Confirmar se é esse o fluxo.
+5. **Primeiro acesso do fiscal cadastrado pelo coordenador**: hoje o coordenador recebe um código de 6 dígitos (válido 2 h, bloqueado após 5 erros, e pode ser renovado) e o fiscal define a senha. Confirmar se é esse o fluxo.
 6. **Valor de transferência**: ao trocar de colégio, o valor usa a tabela da unidade atual. Confirmar se é a da unidade de destino ou a da origem.
 
 ## LGPD (antes de dados reais)

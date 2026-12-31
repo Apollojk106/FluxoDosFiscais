@@ -9,7 +9,9 @@
 - Fábricas: armazenamento (memória / arquivo / Vercel Blob de teste), canais de notificação, reconhecimento facial (**desativado**).
 - Auditoria de todas as ações sensíveis.
 - Cabeçalhos de segurança (CSP sem script inline, HSTS, X-Frame-Options DENY, Permissions-Policy, CORS só do próprio domínio).
-- 19 testes automatizados passando (`npm test`). Teste HTTP manual: login, QR, pré-cadastro, perfil, controle de acesso e 503 da foto.
+- Pré-cadastro não assume mais CPF já cadastrado; código de ativação com limite de 5 erros e renovação pelo coordenador.
+- Encaminhamento de `/api/*` na Vercel configurado (ainda não testado em publicação real).
+- 23 testes automatizados passando (`npm test`). Teste HTTP manual: login, QR, pré-cadastro, perfil, controle de acesso e 503 da foto.
 - `npm audit`: 0 vulnerabilidades.
 - Telas do Stitch baixadas para `docs/stitch-referencia/` (11 arquivos).
 
