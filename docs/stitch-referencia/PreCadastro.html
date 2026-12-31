@@ -1,0 +1,258 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pré-cadastro (Inclusão) — FCC Controle de Fiscais</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="cc1a20f807b6cfa7===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#146C2E',
+        'on-success': '#FFFFFF',
+        'success-container': '#E6F4EA',
+        'on-success-container': '#0D4D1F',
+        'warning': '#8C5000',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFF0D6',
+        'on-warning-container': '#5C3300',
+        'light-primary': '#9E0B28',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#B50E2F',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#4A5568',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#EEF1F5',
+        'light-on-secondary-container': '#1E242B',
+        'light-tertiary': '#004A56',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E0F2F7',
+        'light-on-tertiary-container': '#00363F',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FDF2F2',
+        'light-on-error-container': '#8B0020',
+        'light-background': '#F6F7F9',
+        'light-on-background': '#181B20',
+        'light-surface': '#F6F7F9',
+        'light-surface-dim': '#E5E8ED',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F9FAFB',
+        'light-surface-container': '#F1F3F6',
+        'light-surface-container-high': '#E9ECF0',
+        'light-surface-container-highest': '#E0E4EA',
+        'light-on-surface': '#181B20',
+        'light-surface-variant': '#ECEFF3',
+        'light-on-surface-variant': '#4B525E',
+        'light-outline': '#6E7785',
+        'light-outline-variant': '#D5DAE2',
+        'light-inverse-surface': '#1E232A',
+        'light-inverse-on-surface': '#F6F7F9',
+        'light-inverse-primary': '#FF8A9B',
+        'dark-primary': '#FF8A9B',
+        'dark-on-primary': '#680015',
+        'dark-primary-container': '#B50E2F',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#C4CAD4',
+        'dark-on-secondary': '#181B20',
+        'dark-secondary-container': '#2D333D',
+        'dark-on-secondary-container': '#E5E8ED',
+        'dark-tertiary': '#88D2E3',
+        'dark-on-tertiary': '#00363F',
+        'dark-tertiary-container': '#006473',
+        'dark-on-tertiary-container': '#E0F2F7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FDF2F2',
+        'dark-background': '#111317',
+        'dark-on-background': '#F1F3F6',
+        'dark-surface': '#111317',
+        'dark-surface-dim': '#111317',
+        'dark-surface-bright': '#2D3139',
+        'dark-surface-container-lowest': '#0B0D10',
+        'dark-surface-container-low': '#181B20',
+        'dark-surface-container': '#1E2229',
+        'dark-surface-container-high': '#262B33',
+        'dark-surface-container-highest': '#303640',
+        'dark-on-surface': '#F1F3F6',
+        'dark-surface-variant': '#373D48',
+        'dark-on-surface-variant': '#C4CAD4',
+        'dark-outline': '#8B93A1',
+        'dark-outline-variant': '#373D48',
+        'dark-inverse-surface': '#F1F3F6',
+        'dark-inverse-on-surface': '#1E232A',
+        'dark-inverse-primary': '#9E0B28',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Mulish"', 'sans-serif'],
+        'headline': ['"Mulish"', 'sans-serif'],
+        'title': ['"Mulish"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Mulish:wght@700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col max-w-md mx-auto bg-light-surface">
+
+    <!-- Contextual Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant px-4 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <a href="../login-qr/LoginQRScanner.html" aria-label="Voltar para Login" class="w-9 h-9 rounded flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+        </a>
+        <div class="flex flex-col">
+          <h1 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Pré-cadastro (Inclusão)</h1>
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Unidade UN-402 • E.E. Prof. Antônio Alves</span>
+        </div>
+      </div>
+      <img src="data:image/webp;base64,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" alt="FCC" class="w-8 h-8 object-contain" data-stitch-original-src="fd08234e77193e44===../../uploads/458d6ef3-6418-4d8b-b336-095c78465312-405790.webp">
+    </header>
+
+    <!-- Main Form -->
+    <main class="flex-1 px-4 py-5 flex flex-col gap-5">
+
+      <!-- Info Banner -->
+      <div class="bg-light-surface-container-low border border-light-outline-variant rounded-md p-3.5 flex items-start gap-3">
+        <span class="material-symbols-outlined text-[20px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">info</span>
+        <p class="font-body text-body-sm text-light-on-surface text-pretty" data-design-text-token="body-sm">
+          Preencha seus dados básicos e tire uma foto para habilitação imediata. Os dados bancários para pagamento serão solicitados após a prova.
+        </p>
+      </div>
+
+      <form class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 shadow-sm flex flex-col gap-4">
+
+        <!-- Full Name -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="w-full flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Nome completo</span>
+          <input type="text" placeholder="Ex.: Lucas Ferreira Santos" class="w-full px-3.5 py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none transition-colors duration-state-change">
+        </label>
+
+        <!-- CPF -->
+        <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="w-full flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">CPF</span>
+          <input type="text" inputmode="numeric" placeholder="000.000.000-00" class="w-full px-3.5 py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-mono text-mono-md placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none transition-colors duration-state-change">
+        </label>
+
+        <!-- Email -->
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="w-full flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">E-mail</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">mail</span>
+            <input type="email" inputmode="email" placeholder="lucas.ferreira@email.com.br" class="w-full pl-10 pr-3.5 py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-body text-body-md placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none transition-colors duration-state-change">
+          </div>
+        </label>
+
+        <!-- Phone / WhatsApp -->
+        <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="w-full flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Telefone / WhatsApp</span>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant absolute left-3 pointer-events-none" aria-hidden="true">call</span>
+            <input type="tel" inputmode="tel" placeholder="(11) 98765-4321" class="w-full pl-10 pr-3.5 py-2.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-mono text-mono-md placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary focus:outline-none transition-colors duration-state-change">
+          </div>
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Enviaremos o link de complemento bancário por SMS e WhatsApp</span>
+        </label>
+
+        <!-- Selfie Capture -->
+        <div class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Foto de habilitação (selfie ao vivo)</span>
+          <div class="border border-dashed border-light-outline rounded-md bg-light-surface-container-low p-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-full bg-light-surface-container-lowest border border-light-outline-variant flex items-center justify-center text-light-primary shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">add_a_photo</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">Capturar rosto</span>
+                <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Ambiente iluminado, sem boné</span>
+              </div>
+            </div>
+            <button type="button" class="px-3 py-1.5 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-primary font-label text-label-sm hover:bg-light-surface-container transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Abrir Câmera</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- LGPD Consent -->
+        <label class="flex items-start gap-2.5 pt-1 cursor-pointer">
+          <input type="checkbox" checked class="mt-0.5 rounded border-light-outline text-light-primary focus:ring-light-primary">
+          <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+            Concordo com o tratamento dos meus dados e biometria facial pela Fundação Carlos Chagas (LGPD).
+          </span>
+        </label>
+
+        <!-- Submit -->
+        <a href="../fiscal-dashboard/FiscalDashboard.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change cursor-pointer">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Concluir Pré-cadastro e Habilitar</span>
+        </a>
+      </form>
+
+      <p class="text-center font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">
+        Sem celular? Solicite o registro assistido diretamente ao Coordenador da unidade.
+      </p>
+
+    </main>
+  </div>
+
+
+</body></html>
