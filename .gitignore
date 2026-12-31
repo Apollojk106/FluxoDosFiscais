@@ -1,0 +1,11 @@
+# Segredos e dados locais: NUNCA publicar
+.env
+.env.*
+!.env.example
+dados/
+*.log
+
+# Dependências e saídas
+node_modules/
+.vercel/
+coverage/
